@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FootLive — Live Football Scores</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#080c14;--s:#0f1623;--s2:#151e2e;--b:#1e2d42;--ac:#e8ff00;--ac2:#00c2ff;--red:#ff3d3d;--green:#00e676;--text:#e8edf5;--muted:#5a7090}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;min-height:100vh}
+.header{background:var(--s);border-bottom:1px solid var(--b);padding:0 16px;position:sticky;top:0;z-index:100;display:flex;align-items:center;height:56px;gap:12px}
+.logo{font-family:'Bebas Neue',sans-serif;font-size:1.8rem;letter-spacing:3px;color:var(--ac);text-shadow:0 0 20px rgba(232,255,0,.4)}
+.logo span{color:var(--text)}
+.dot{width:8px;height:8px;background:var(--red);border-radius:50%;animation:pulse 1.2s infinite}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(1.3)}}
+.rbtn{margin-left:auto;background:var(--s2);border:1px solid var(--b);color:var(--muted);padding:6px 12px;border-radius:6px;font-size:.8rem;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all .2s}
+.rbtn:hover{color:var(--ac);border-color:var(--ac)}
+.league-bar{display:flex;gap:8px;overflow-x:auto;padding:10px 12px;background:var(--s);border-bottom:1px solid var(--b);scrollbar-width:none}
+.league-bar::-webkit-scrollbar{display:none}
+.pill{flex-shrink:0;padding:6px 14px;border-radius:20px;font-size:.78rem;font-weight:600;background:var(--s2);border:1px solid var(--b);color:var(--muted);cursor:pointer;transition:all .2s;white-space:nowrap}
+.pill.active{background:var(--ac);color:#000;border-color:var(--ac)}
+.tabs{display:flex;background:var(--s);border-bottom:1px solid var(--b);position:sticky;top:56px;z-index:99;overflow-x:auto}
+.tab{flex:1;min-width:70px;padding:14px 6px;text-align:center;font-size:.78rem;font-weight:600;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent;transition:all .2s;white-space:nowrap;text-transform:uppercase;letter-spacing:.5px}
+.tab.active{color:var(--ac);border-bottom-color:var(--ac)}
+.main{padding:12px;max-width:720px;margin:0 auto}
+.lg{margin-bottom:16px}
+.lh{display:flex;align-items:center;gap:10px;padding:8px 12px;background:var(--s2);border-radius:8px 8px 0 0;border:1px solid var(--b);border-bottom:none}
+.ln{font-size:.78rem;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--muted)}
+.lc{margin-left:auto;font-size:.7rem;background:var(--b);padding:2px 7px;border-radius:10px;color:var(--muted)}
+.mc{background:var(--s);border:1px solid var(--b);border-top:none;padding:12px 14px;transition:background .15s;position:relative;overflow:hidden}
+.mc:last-child{border-radius:0 0 8px 8px}
+.mc:hover{background:var(--s2)}
+.mc.live::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--red);animation:pulse 1.5s infinite}
+.mr{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px}
+.th{display:flex;align-items:center;gap:8px;justify-content:flex-end}
+.ta{display:flex;align-items:center;gap:8px}
+.tn{font-size:.88rem;font-weight:600;color:var(--text)}
+.tb{width:28px;height:28px;background:var(--s2);border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:.7rem;flex-shrink:0;border:1px solid var(--b);overflow:hidden}
+.tb img{width:100%;height:100%;object-fit:contain}
+.sb{display:flex;align-items:center;gap:4px;min-width:80px;justify-content:center}
+.sc{font-family:'Bebas Neue',sans-serif;font-size:1.6rem;letter-spacing:2px;color:var(--text);min-width:22px;text-align:center}
+.ss{color:var(--muted);font-size:1rem;margin:0 2px}
+.st{font-size:.78rem;color:var(--muted);font-weight:600;text-align:center}
+.mm{display:flex;justify-content:center;gap:8px;margin-top:6px}
+.badge{font-size:.65rem;font-weight:700;padding:2px 7px;border-radius:3px;letter-spacing:.8px;text-transform:uppercase}
+.bl{background:var(--red);color:#fff}
+.bf{background:var(--b);color:var(--muted)}
+.bn{background:#1a2a3a;color:var(--ac2)}
+.spinner-wrap{display:flex;flex-direction:column;align-items:center;padding:60px 0;gap:14px}
+.spinner{width:40px;height:40px;border:3px solid var(--b);border-top-color:var(--ac);border-radius:50%;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.err{background:#1a0808;border:1px solid #c62828;color:#ff8a80;padding:16px;border-radius:8px;text-align:center;font-size:.88rem;margin:20px 0;line-height:1.6}
+.empty{text-align:center;color:var(--muted);padding:60px 0;font-size:.9rem}
+.empty .em{font-size:2.5rem;display:block;margin-bottom:12px}
+.st-wrap{background:var(--s);border:1px solid var(--b);border-radius:8px;overflow:hidden;margin-bottom:12px}
+.st-title{padding:10px 14px;background:var(--s2);border-bottom:1px solid var(--b);font-size:.82rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:1px}
+table{width:100%;border-collapse:collapse;font-size:.8rem}
+th{background:var(--s2);padding:8px 8px;text-align:left;color:var(--muted);font-weight:600;text-transform:uppercase;font-size:.68rem;letter-spacing:.8px;border-bottom:1px solid var(--b)}
+td{padding:9px 8px;border-bottom:1px solid var(--b)}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:var(--s2)}
+.p{color:var(--muted);font-weight:700}.pcl{color:var(--ac2)}.pel{color:#ff9500}.prl{color:var(--red)}
+.pts{font-weight:700;color:var(--ac)}
+.fab{position:fixed;bottom:20px;right:16px;width:52px;height:52px;border-radius:50%;background:var(--ac);border:none;font-size:1.4rem;cursor:pointer;box-shadow:0 4px 20px rgba(232,255,0,.4);z-index:200;transition:transform .2s}
+.fab:hover{transform:scale(1.1)}
+.cw{position:fixed;bottom:82px;right:12px;width:310px;height:400px;background:var(--s);border:1px solid var(--ac);border-radius:16px;display:flex;flex-direction:column;z-index:199;box-shadow:0 8px 40px rgba(0,0,0,.6);overflow:hidden}
+.ch{padding:12px 14px;background:var(--s2);border-bottom:1px solid var(--b);display:flex;justify-content:space-between;align-items:center}
+.ct{font-size:.85rem;font-weight:700;color:var(--ac)}
+.cc{background:none;border:none;color:var(--muted);cursor:pointer;font-size:1rem}
+.cm{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:8px}
+.bbl{padding:8px 12px;border-radius:12px;font-size:.82rem;line-height:1.5;max-width:85%}
+.bai{background:var(--s2);color:var(--text);align-self:flex-start;border:1px solid var(--b)}
+.bus{background:var(--ac);color:#000;align-self:flex-end;font-weight:600}
+.ci{display:flex;gap:6px;padding:8px;border-top:1px solid var(--b)}
+.cinp{flex:1;background:var(--s2);border:1px solid var(--b);border-radius:8px;padding:8px 10px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:.82rem;outline:none}
+.cinp:focus{border-color:var(--ac)}
+.csnd{background:var(--ac);border:none;border-radius:8px;padding:8px 12px;color:#000;font-weight:700;cursor:pointer}
+@media(max-width:480px){.tn{font-size:.76rem}.sc{font-size:1.3rem}.cw{width:calc(100vw - 24px);right:12px}}
+</style>
+</head>
+<body>
+<div class="header">
+  <div class="logo">FOOT<span>LIVE</span></div>
+  <div class="dot"></div>
+  <button class="rbtn" onclick="load()">↻ Refresh</button>
+</div>
+<div class="league-bar" id="lbar"></div>
+<div class="tabs">
+  <div class="tab active" onclick="switchTab('live',this)">🔴 Live</div>
+  <div class="tab" onclick="switchTab('fixtures',this)">📅 Fixtures</div>
+  <div class="tab" onclick="switchTab('results',this)">✅ Results</div>
+  <div class="tab" onclick="switchTab('standings',this)">🏆 Standings</div>
+</div>
+<div class="main" id="main"></div>
+<button class="fab" onclick="toggleChat()">🤖</button>
+<div class="cw" id="cw" style="display:none">
+  <div class="ch"><span class="ct">⚽ Football AI</span><button class="cc" onclick="toggleChat()">✕</button></div>
+  <div class="cm" id="cm"></div>
+  <div class="ci">
+    <input class="cinp" id="cinp" placeholder="Ask about football..." onkeydown="if(event.key==='Enter')sendChat()">
+    <button class="csnd" onclick="sendChat()">➤</button>
+  </div>
+</div>
+<script>
+const GEMINI_KEY = 'AIzaSyD7yR0WVSkKv2c7eX4EivZKoijS-UATU3Y';
+// Using TheSportsDB free API - no CORS issues!
+const BASE = 'https://www.thesportsdb.com/api/v1/json/3';
+
+const LEAGUES = [
+  {id:'4328',name:'Premier League',flag:'🏴󠁧󠁢󠁥󠁮󠁧󠁿'},
+  {id:'4335',name:'La Liga',flag:'🇪🇸'},
+  {id:'4332',name:'Serie A',flag:'🇮🇹'},
+  {id:'4331',name:'Bundesliga',flag:'🇩🇪'},
+  {id:'4334',name:'Ligue 1',flag:'🇫🇷'},
+  {id:'4480',name:'Champions League',flag:'🌟'},
+  {id:'4346',name:'Champions League',flag:'🌍'},
+];
+
+let tab='live', league=LEAGUES[0], chat=[{r:'ai',t:'Hi! Ask me anything about football ⚽'}];
+
+function renderBar(){
+  document.getElementById('lbar').innerHTML = LEAGUES.map(l=>
+    `<div class="pill ${l.id===league.id?'active':''}" onclick="setLeague('${l.id}')">${l.flag} ${l.name}</div>`
+  ).join('');
+}
+
+function setLeague(id){
+  league = LEAGUES.find(l=>l.id===id)||LEAGUES[0];
+  renderBar(); load();
+}
+
+function switchTab(t,el){
+  document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
+  el.classList.add('active'); tab=t; load();
+}
+
+async function load(){
+  const main = document.getElementById('main');
+  main.innerHTML = `<div class="spinner-wrap"><div class="spinner"></div><p style="color:var(--muted);font-size:.85rem">Loading...</p></div>`;
+  try {
+    if(tab==='standings') await loadStandings(main);
+    else await loadMatches(main);
+  } catch(e){
+    main.innerHTML=`<div class="err">⚠️ ${e.message}</div>`;
+  }
+}
+
+async function loadMatches(main){
+  const today = new Date().toISOString().split('T')[0];
+  const yesterday = new Date(Date.now()-86400000).toISOString().split('T')[0];
+  const tomorrow = new Date(Date.now()+86400000).toISOString().split('T')[0];
+
+  let url, matches=[];
+
+  if(tab==='live'){
+    const r = await fetch(`${BASE}/eventslive.php`);
+    const d = await r.json();
+    matches = (d.events||[]).filter(e=>e.strSport==='Soccer');
+  } else if(tab==='fixtures'){
+    const r1 = await fetch(`${BASE}/eventsseason.php?id=${league.id}&s=2024-2025`);
+    const d1 = await r1.json();
+    matches = (d1.events||[]).filter(e=>{
+      const dt = e.dateEvent;
+      return dt >= today;
+    }).slice(0,20);
+  } else {
+    const r = await fetch(`${BASE}/eventspastleague.php?id=${league.id}`);
+    const d = await r.json();
+    matches = (d.events||[]).slice(0,20);
+  }
+
+  if(!matches||matches.length===0){
+    main.innerHTML=`<div class="empty"><span class="em">⚽</span>No ${tab} matches right now</div>`;
+    return;
+  }
+
+  const groups={};
+  matches.forEach(m=>{
+    const k = m.strLeague||'Football';
+    if(!groups[k]) groups[k]=[];
+    groups[k].push(m);
+  });
+
+  main.innerHTML = Object.entries(groups).map(([name,ms])=>`
+    <div class="lg">
+      <div class="lh"><span>⚽</span><span class="ln">${name}</span><span class="lc">${ms.length}</span></div>
+      ${ms.map(m=>matchCard(m)).join('')}
+    </div>`).join('');
+}
+
+function matchCard(m){
+  const isLive = m.strStatus==='Match Finished'?false:m.intHomeScore!==null&&m.strStatus!=='';
+  const isFinished = m.strStatus==='Match Finished'||m.strProgress==='FT';
+  const showScore = (isLive||isFinished) && m.intHomeScore!==null;
+  const home = m.strHomeTeam||'Home';
+  const away = m.strAwayTeam||'Away';
+  const hs = m.intHomeScore??'—';
+  const as = m.intAwayScore??'—';
+  const time = m.strTime||'';
+  const hbadge = m.strHomeTeamBadge?`<img src="${m.strHomeTeamBadge}" onerror="this.style.display='none'">`:`${home.charAt(0)}`;
+  const abadge = m.strAwayTeamBadge?`<img src="${m.strAwayTeamBadge}" onerror="this.style.display='none'">`:`${away.charAt(0)}`;
+  let badge = isLive?`<span class="badge bl">● LIVE</span>`:
+              isFinished?`<span class="badge bf">FT</span>`:
+              `<span class="badge bn">${time}</span>`;
+  return `<div class="mc ${isLive?'live':''}">
+    <div class="mr">
+      <div class="th"><span class="tn">${home}</span><div class="tb">${hbadge}</div></div>
+      <div class="sb">${showScore?`<span class="sc">${hs}</span><span class="ss">—</span><span class="sc">${as}</span>`:`<span class="st">${time||m.dateEvent||'TBD'}</span>`}</div>
+      <div class="ta"><div class="tb">${abadge}</div><span class="tn">${away}</span></div>
+    </div>
+    <div class="mm">${badge}</div>
+  </div>`;
+}
+
+async function loadStandings(main){
+  const r = await fetch(`${BASE}/lookuptable.php?l=${league.id}&s=2024-2025`);
+  const d = await r.json();
+  const rows = d.table||[];
+  if(!rows.length){main.innerHTML=`<div class="empty"><span class="em">🏆</span>No standings available</div>`;return;}
+  const total=rows.length;
+  main.innerHTML=`<div class="st-wrap">
+    <div class="st-title">🏆 ${league.name} Standings</div>
+    <table><thead><tr><th>#</th><th>Team</th><th>P</th><th>W</th><th>D</th><th>L</th><th>GD</th><th>Pts</th></tr></thead>
+    <tbody>${rows.map(r=>{
+      const p=parseInt(r.intRank);
+      const pc=p<=4?'pcl':p<=6?'pel':p>=total-2?'prl':'';
+      const gd=parseInt(r.intGoalsFor)-parseInt(r.intGoalsAgainst);
+      return `<tr><td class="p ${pc}">${p}</td><td>${r.strTeam}</td><td>${r.intPlayed}</td><td>${r.intWin}</td><td>${r.intDraw}</td><td>${r.intLoss}</td><td>${gd>0?'+':''}${gd}</td><td class="pts">${r.intPoints}</td></tr>`;
+    }).join('')}</tbody></table></div>`;
+}
+
+function toggleChat(){
+  const w=document.getElementById('cw');
+  w.style.display=w.style.display==='none'?'flex':'none';
+  renderChat();
+}
+
+function renderChat(){
+  const el=document.getElementById('cm');
+  el.innerHTML=chat.map(m=>`<div class="bbl ${m.r==='user'?'bus':'bai'}">${m.t}</div>`).join('');
+  el.scrollTop=el.scrollHeight;
+}
+
+async function sendChat(){
+  const inp=document.getElementById('cinp');
+  const text=inp.value.trim();
+  if(!text)return;
+  inp.value='';
+  chat.push({r:'user',t:text});
+  chat.push({r:'ai',t:'Thinking...'});
+  renderChat();
+  try{
+    const res=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${GEMINI_KEY}`,{
+      method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({contents:[{parts:[{text:`You are a football expert. Be concise. Question: ${text}`}]}]})
+    });
+    const data=await res.json();
+    const reply=data?.candidates?.[0]?.content?.parts?.[0]?.text||'No response.';
+    chat=chat.filter(m=>m.t!=='Thinking...');
+    chat.push({r:'ai',t:reply});
+  }catch(e){
+    chat=chat.filter(m=>m.t!=='Thinking...');
+    chat.push({r:'ai',t:`Error: ${e.message}`});
+  }
+  renderChat();
+}
+
+setInterval(()=>{if(tab==='live')load();},30000);
+renderBar();
+load();
+</script>
+</body>
+</html>
